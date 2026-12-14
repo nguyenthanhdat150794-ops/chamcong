@@ -84,6 +84,8 @@
   .yc { font-size: 14px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; gap: 8px; }
   .yc .tt { font-weight: 700; white-space: nowrap; } .yc .tt.cho { color: #b45309; } .yc .tt.duyet { color: #15803d; } .yc .tt.tuChoi { color: #b91c1c; }
   .yc .gc { display: block; font-size: 12px; color: #6b7280; }
+  .pdfKhung { margin-top: 10px; }
+  .pdfKhung canvas { width: 100%; display: block; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px; background: #fff; }
   .pl .tong { font-size: 20px; font-weight: 800; color: #166534; background: #dcfce7; padding: 12px; border-radius: 10px; margin-top: 14px; display: flex; justify-content: space-between; }
 </style>
 </head>
@@ -304,7 +306,7 @@ var L = {
     daVao: 'Đã chấm VÀO LÀM lúc {gio}', daRa: 'Đã chấm TAN LÀM lúc {gio}', tagVao: 'Vào làm', tagRa: 'Tan làm',
     daGuiPhep: 'Đã gửi đơn xin nghỉ. Quản lý sẽ xem đơn.', chuaDKMoTa: 'Điện thoại này chưa đăng ký. Hãy mở link hoặc quét mã QR cá nhân do công ty gửi (chỉ làm 1 lần).',
     loiChung: 'Có lỗi xảy ra.', matMang: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
-    chuaCoLuong: 'Chưa có phiếu lương.', thucLinh: 'THỰC LĨNH', thangFmt: 'Tháng {m}/{y}',
+    chuaCoLuong: 'Chưa có phiếu lương.', taiPdf: '⬇ Tải / mở phiếu lương PDF', dangMoPdf: 'Đang mở phiếu lương…', loiPdf: 'Không hiển thị được trên màn hình. Bấm nút Tải / mở PDF ở trên.', thucLinh: 'THỰC LĨNH', thangFmt: 'Tháng {m}/{y}',
     thu: ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
   },
   ja: {
@@ -346,7 +348,7 @@ var L = {
     daVao: '{gio} に出勤を打刻しました', daRa: '{gio} に退勤を打刻しました', tagVao: '出勤', tagRa: '退勤',
     daGuiPhep: '休暇申請を送信しました。管理者が確認します。', chuaDKMoTa: 'この端末は未登録です。会社から届いた個人用リンク／QRコードを開いてください（最初の1回のみ）。',
     loiChung: 'エラーが発生しました。', matMang: 'サーバーに接続できません。通信状況を確認して再度お試しください。',
-    chuaCoLuong: '給与明細はまだありません。', thucLinh: '差引支給額', thangFmt: '{y}年{m}月',
+    chuaCoLuong: '給与明細はまだありません。', taiPdf: '⬇ 給与明細PDFを開く／保存', dangMoPdf: '読み込み中…', loiPdf: '画面に表示できません。上のボタンでPDFを開いてください。', thucLinh: '差引支給額', thangFmt: '{y}年{m}月',
     thu: ['日', '月', '火', '水', '木', '金', '土']
   }
 };
@@ -695,6 +697,7 @@ function veLuong(r) {
   });
   var box = $('plBang'); box.innerHTML = '';
   if (!r.dsThang.length) { var p0 = document.createElement('p'); p0.className = 'note'; p0.textContent = T('chuaCoLuong'); box.appendChild(p0); return; }
+  if (r.pdf) { vePdf(r, box); return; }
   var nhom = '', thucLinh = null;
   r.dong.forEach(function (d) {
     if (d.nhom === 'Thực lĩnh') { thucLinh = d; return; }
@@ -712,6 +715,39 @@ function veLuong(r) {
     var b2 = document.createElement('span'); b2.textContent = tien(thucLinh.giaTri);
     t.appendChild(a2); t.appendChild(b2); box.appendChild(t);
   }
+}
+var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+function napPdfJs(ok, hong) {
+  if (window.pdfjsLib) return ok(window.pdfjsLib);
+  var sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js';
+  sc.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+  sc.onerror = hong; document.head.appendChild(sc);
+}
+/** Phiếu lương dạng PDF (đúng bản in gửi từng người): vẽ từng trang lên màn hình + nút tải / mở PDF. */
+function vePdf(r, box) {
+  var bin = atob(r.pdf), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  var a = document.createElement('a'); a.href = url; a.download = r.tenPdf || 'phieu_luong.pdf'; a.target = '_blank';
+  a.className = 'btn-link'; a.textContent = T('taiPdf');
+  a.style.cssText = 'display:block;text-align:center;margin-top:10px;padding:12px;border-radius:10px;background:#1e3a8a;color:#fff;font-weight:700;text-decoration:none';
+  box.appendChild(a);
+  var khung = document.createElement('div'); khung.className = 'pdfKhung'; khung.textContent = T('dangMoPdf'); box.appendChild(khung);
+  napPdfJs(function (lib) {
+    lib.getDocument({ data: bytes }).promise.then(function (doc) {
+      khung.textContent = '';
+      var rong = Math.max(300, khung.clientWidth || 360) * Math.min(3, (window.devicePixelRatio || 1) * 1.5);
+      var ve = function (n) {
+        if (n > doc.numPages) return;
+        doc.getPage(n).then(function (pg) {
+          var vp = pg.getViewport({ scale: rong / pg.getViewport({ scale: 1 }).width });
+          var cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; cv.onclick = function () { a.click(); }; khung.appendChild(cv);
+          pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () { ve(n + 1); });
+        });
+      };
+      ve(1);
+    }, function () { khung.textContent = T('loiPdf'); });
+  }, function () { khung.textContent = T('loiPdf'); });
 }
 function xemLuong(thang, nut) { anBao(); goi('api_xemLuong', [st.token, maMay(), plPin, thang || ''], veLuong, nut); }
 $('btnMoLuong').onclick = function () {
