@@ -68,6 +68,23 @@
   .kq .mota { font-size: 16px; margin-top: 6px; opacity: .95; color: #fff; }
   .kq.loi .mota { color: #fde68a; }
   .kq button { margin-top: 16px; width: 100%; background: #fff; color: #991b1b; }
+  .cgTong { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .cgTong div { background: #f1f5f9; border-radius: 10px; padding: 9px 10px; }
+  .cgTong b { display: block; font-size: 22px; color: #1e3a8a; font-variant-numeric: tabular-nums; }
+  .cgTong span { font-size: 12px; color: #4b5563; }
+  .cgTong .canh2 b { color: #c2410c; }
+  table.cg { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.cg th { background: #e0e7ff; padding: 6px 2px; font-weight: 600; font-size: 12px; }
+  table.cg td { border-bottom: 1px solid #eef2f7; padding: 6px 2px; text-align: center; font-variant-numeric: tabular-nums; vertical-align: top; }
+  table.cg td:first-child { text-align: left; white-space: nowrap; }
+  table.cg tr.nghi td { background: #f8fafc; color: #6b7280; }
+  table.cg tr.thieu td { background: #fff7ed; }
+  table.cg .goc { display: block; font-size: 10px; color: #9ca3af; }
+  table.cg a { color: #c2410c; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  table.cg .ghi { font-size: 12px; text-align: left; }
+  .yc { font-size: 14px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; gap: 8px; }
+  .yc .tt { font-weight: 700; white-space: nowrap; } .yc .tt.cho { color: #b45309; } .yc .tt.duyet { color: #15803d; } .yc .tt.tuChoi { color: #b91c1c; }
+  .yc .gc { display: block; font-size: 12px; color: #6b7280; }
   .pl .tong { font-size: 20px; font-weight: 800; color: #166534; background: #dcfce7; padding: 12px; border-radius: 10px; margin-top: 14px; display: flex; justify-content: space-between; }
 </style>
 </head>
@@ -150,7 +167,48 @@
       <button id="btnQuetLai" class="hidden"></button>
     </div>
     <button class="phu" id="btnMoPhep" data-t="xinPhep"></button>
+    <button class="phu" id="btnMoCong" data-t="xemCong"></button>
+    <button class="phu" id="btnMoBoSung" data-t="boSung"></button>
     <button class="phu" id="btnMoLuong" data-t="xemLuong"></button>
+  </div>
+
+  <!-- Xem ngày công / tăng ca -->
+  <div class="card hidden" id="mCong">
+    <h3 data-t="xemCong"></h3>
+    <div id="cgNhap">
+      <label data-t="pin"></label>
+      <input class="pin" id="cgPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+      <button class="xanh" style="margin-top:14px" id="btnXemCong" data-t="xem"></button>
+    </div>
+    <div id="cgNoiDung" class="hidden">
+      <label data-t="thang"></label><select id="cgThang"></select>
+      <div id="cgTong" class="cgTong"></div>
+      <div id="cgBang"></div>
+      <div id="cgYeuCau"></div>
+      <div class="note" id="cgNote"></div>
+    </div>
+    <button class="phu" id="btnCgBoSung" data-t="boSung"></button>
+    <button class="phu" id="btnDongCong" data-t="dong"></button>
+  </div>
+
+  <!-- Bổ sung chấm công (quên chấm) -->
+  <div class="card hidden" id="mBoSung">
+    <h3 data-t="boSung"></h3>
+    <div class="note" data-t="bsMoTa"></div>
+    <label data-t="ngay"></label><input type="date" id="bsNgay">
+    <label data-t="bsLoai"></label>
+    <select id="bsLoai">
+      <option value="RA" data-t="bsRa"></option>
+      <option value="VAO" data-t="bsVao"></option>
+      <option value="CA_HAI" data-t="bsCaHai"></option>
+    </select>
+    <div id="bsVaoBox"><label data-t="gioVao"></label><input type="time" id="bsGioVao" value="08:00"></div>
+    <div id="bsRaBox"><label data-t="gioRa"></label><input type="time" id="bsGioRa" value="17:00"></div>
+    <label data-t="lyDo"></label><textarea id="bsLyDo" maxlength="300"></textarea>
+    <div id="bsPinBox"><label data-t="pin"></label>
+    <input class="pin" id="bsPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+    <button class="xanh" style="margin-top:14px" id="btnGuiBoSung" data-t="guiYeuCau"></button>
+    <button class="phu" id="btnDongBoSung" data-t="quayLai"></button>
   </div>
 
   <!-- Phiếu lương -->
@@ -225,7 +283,20 @@ var L = {
     tiep: 'Tiếp tục', pinOk: '✓ PIN đúng', lamLai: '↩ Làm lại từ đầu', pinSo: 'PIN phải gồm 4 đến 6 chữ số.',
     chupQR: '📷 Quét mã QR', ccOk: 'Chấm công thành công', ccLoi: 'Chưa chấm được công', quetLai: '📷 Quét lại mã QR', lamLai2: '↩ Làm lại', okVao: 'VÀO LÀM lúc {gio}', okRa: 'TAN LÀM lúc {gio}', huongCam: 'Đưa mã QR vào trong khung trắng – app tự nhận, không cần bấm.', khongCam: 'Chưa mở được camera. Hãy cho phép app dùng camera (iPhone: Cài đặt → Safari → Camera → Cho phép), rồi mở lại app. Hoặc bấm nút quét / gõ mã 4 số.', hoacGo: 'Hoặc gõ mã 4 số hiện dưới mã QR:', daNhanQR: '✓ PIN đúng · ✓ Đã nhận mã văn phòng', chupLai: 'Quét lại',
     dangDoc: 'Đang đọc mã…', chuaTaiDoc: 'Chưa tải được bộ đọc mã QR. Kiểm tra mạng rồi mở lại app, hoặc gõ mã 4 số.', khongDoc: 'Không đọc được mã QR. Đưa điện thoại lại gần để mã QR chiếm gần hết khung hình, giữ yên tay rồi quét lại; hoặc gõ mã 4 số dưới mã QR.', thieuVP: 'Hãy quét mã QR ở văn phòng hoặc gõ mã 4 số.', maLa: 'Mã QR này không phải mã chấm công của văn phòng.',
-    canQuet: 'Chấm công vào/ra: quét mã QR trên màn hình ở văn phòng bằng camera điện thoại.\nXin nghỉ phép, xem lương: bấm nút bên dưới.',
+    canQuet: 'Chấm công vào/ra: quét mã QR trên màn hình ở văn phòng bằng camera điện thoại.\nXin nghỉ phép, xem ngày công, bổ sung chấm công, xem lương: bấm nút bên dưới.',
+    xemCong: '📅 Xem ngày công / tăng ca', boSung: '✍ Bổ sung chấm công (quên chấm)',
+    cgNote: 'Số liệu tạm tính theo giờ đã làm tròn (vào trước 8:00 tính 8:00, giờ ra làm tròn xuống mốc 30 phút). Số chính thức theo phiếu lương.',
+    cgChuaLich: 'Chưa có lịch ngày nghỉ/lễ của tháng này nên tạm tính Chủ nhật là ngày nghỉ.',
+    tCong: 'Ngày công', tTcThuong: 'Tăng ca ngày thường (giờ)', tTcNghi: 'Tăng ca ngày nghỉ (giờ)', tTcLe: 'Tăng ca ngày lễ (giờ)',
+    tDem: 'Giờ làm đêm 22h–6h', tPhep: 'Phép đã dùng (ngày)', tKhong: 'Nghỉ không lương (ngày)', tThieu: 'Ngày thiếu chấm công',
+    cNgay: 'Ngày', cVao: 'Vào', cRa: 'Ra', cCa: 'Giờ ca', cTc: 'TC', cGhi: 'Ghi chú',
+    lNghi: 'Nghỉ', lLe: 'Lễ', thieuRA: 'Quên TAN', thieuVAO: 'Quên VÀO', thieuCA_HAI: 'Không chấm', bsLink: 'Bổ sung →', choDuyet: '⏳ Chờ duyệt',
+    ycTieuDe: 'Yêu cầu bổ sung đã gửi', ttcho: '⏳ Chờ duyệt', ttduyet: '✓ Đã duyệt', tttuChoi: '✗ Từ chối',
+    ykVAO: 'Quên VÀO', ykRA: 'Quên TAN', ykCA_HAI: 'Quên cả hai',
+    bsMoTa: 'Quên bấm VÀO LÀM hoặc TAN LÀM thì gửi yêu cầu ở đây. Quản lý duyệt xong mới được tính công.',
+    ngay: 'Ngày', bsLoai: 'Quên chấm', bsRa: 'Quên TAN LÀM (giờ về)', bsVao: 'Quên VÀO LÀM (giờ vào)', bsCaHai: 'Quên cả VÀO và TAN',
+    gioVao: 'Giờ vào', gioRa: 'Giờ về', guiYeuCau: 'Gửi yêu cầu', daGuiBS: 'Đã gửi yêu cầu bổ sung. Quản lý sẽ duyệt.',
+    thuNgan: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
     xinPhep: 'Xin nghỉ phép', xemLuong: 'Xem phiếu lương', phieuLuong: 'Phiếu lương', xem: 'Xem', thang: 'Tháng', dong: 'Đóng',
     plNote: 'Phiếu lương là thông tin riêng của bạn. Không đưa điện thoại và mã PIN cho người khác.',
     tuNgay: 'Từ ngày', denNgay: 'Đến ngày', loaiNghi: 'Loại nghỉ',
@@ -254,7 +325,20 @@ var L = {
     tiep: '次へ', pinOk: '✓ PIN確認済み', lamLai: '↩ 最初からやり直す', pinSo: 'PINは4〜6桁の数字です。',
     chupQR: '📷 QRコードを読み取る', ccOk: '打刻しました', ccLoi: '打刻できませんでした', quetLai: '📷 QRコードを読み取り直す', lamLai2: '↩ やり直す', okVao: '{gio} 出勤', okRa: '{gio} 退勤', huongCam: '白い枠の中にQRコードを写すと自動で読み取ります（ボタン操作は不要）。', khongCam: 'カメラを起動できませんでした。カメラの使用を許可して（iPhone：設定 → Safari → カメラ → 許可）、アプリを開き直してください。または読み取りボタンか4桁の数字を使ってください。', hoacGo: 'またはQRの下の4桁の数字を入力：', daNhanQR: '✓ PIN確認済み · ✓ 事務所コードを読み取りました', chupLai: '読み取り直す',
     dangDoc: '読み取り中…', chuaTaiDoc: 'QR読み取り機能を読み込めませんでした。通信を確認してアプリを開き直すか、4桁の数字を入力してください。', khongDoc: 'QRコードを読み取れませんでした。QRが画面いっぱいに入るまで近づき、手を止めてもう一度読み取るか、QRの下の4桁を入力してください。', thieuVP: '事務所のQRコードを読み取るか、4桁の数字を入力してください。', maLa: 'このQRコードは事務所の打刻用ではありません。',
-    canQuet: '出勤・退勤：事務所の画面に表示されたQRコードをスマホのカメラで読み取ってください。\n休暇申請・給与明細：下のボタンを押してください。',
+    canQuet: '出勤・退勤：事務所の画面に表示されたQRコードをスマホのカメラで読み取ってください。\n休暇申請・勤務実績・打刻修正・給与明細：下のボタンを押してください。',
+    xemCong: '📅 勤務実績（出勤日数・残業）', boSung: '✍ 打刻修正申請（打刻漏れ）',
+    cgNote: '端数処理後の時刻で計算した暫定値です（8:00前の出勤は8:00、退勤は30分単位で切り捨て）。正式な数値は給与明細のとおりです。',
+    cgChuaLich: '今月の休日カレンダーが未登録のため、日曜日のみ休日として計算しています。',
+    tCong: '出勤日数', tTcThuong: '平日残業（時間）', tTcNghi: '休日残業（時間）', tTcLe: '祝日残業（時間）',
+    tDem: '深夜（22時〜6時）', tPhep: '有給取得（日）', tKhong: '欠勤（日）', tThieu: '打刻漏れの日',
+    cNgay: '日', cVao: '出勤', cRa: '退勤', cCa: '所定', cTc: '残業', cGhi: '備考',
+    lNghi: '休日', lLe: '祝日', thieuRA: '退勤漏れ', thieuVAO: '出勤漏れ', thieuCA_HAI: '打刻なし', bsLink: '申請 →', choDuyet: '⏳ 承認待ち',
+    ycTieuDe: '打刻修正の申請履歴', ttcho: '⏳ 承認待ち', ttduyet: '✓ 承認', tttuChoi: '✗ 却下',
+    ykVAO: '出勤漏れ', ykRA: '退勤漏れ', ykCA_HAI: '出退勤漏れ',
+    bsMoTa: '出勤・退勤の打刻を忘れた場合はここから申請してください。管理者の承認後に勤怠に反映されます。',
+    ngay: '日付', bsLoai: '種類', bsRa: '退勤の打刻漏れ（退勤時刻）', bsVao: '出勤の打刻漏れ（出勤時刻）', bsCaHai: '出勤・退勤とも漏れ',
+    gioVao: '出勤時刻', gioRa: '退勤時刻', guiYeuCau: '申請する', daGuiBS: '打刻修正を申請しました。管理者が承認します。',
+    thuNgan: ['日', '月', '火', '水', '木', '金', '土'],
     xinPhep: '休暇申請', xemLuong: '給与明細を見る', phieuLuong: '給与明細', xem: '表示', thang: '月', dong: '閉じる',
     plNote: '給与明細は本人だけの情報です。スマホやPINを他人に渡さないでください。',
     tuNgay: '開始日', denNgay: '終了日', loaiNghi: '種類',
@@ -289,7 +373,15 @@ var LOI_JA = [
   [/^Điện thoại này chưa được đăng ký cho (.+)\. Hãy quét mã QR cá nhân\./, 'この端末は $1 さんの登録端末ではありません。個人用QRコードを開いてください。'],
   [/^Chưa có PIN\./, 'PINが未設定です。個人用QRコードを開いてPINを設定してください。'],
   [/^Nhập sai PIN quá (\d+) lần\. Thử lại sau (\d+) phút\./, 'PINを$1回間違えました。$2分後にもう一度お試しください。'],
-  [/^Sai PIN \(còn (\d+) lần thử\)\./, 'PINが違います（残り$1回）。']
+  [/^Sai PIN \(còn (\d+) lần thử\)\./, 'PINが違います（残り$1回）。'],
+  [/^Không bổ sung được cho ngày chưa tới\./, '未来の日付は申請できません。'],
+  [/^Chỉ bổ sung được trong vòng (\d+) ngày\./, '$1日以内の分だけ申請できます。管理者に直接連絡してください。'],
+  [/^Ngày này trước ngày vào công ty\./, 'この日は入社日より前です。'],
+  [/^Chọn loại bổ sung\./, '種類を選んでください。'],
+  [/^Nhập giờ vào/, '出勤時刻を入力してください（例 08:00）。'],
+  [/^Nhập giờ ra/, '退勤時刻を入力してください（例 17:00）。'],
+  [/^Hãy ghi lý do\./, '理由を入力してください。'],
+  [/^Ngày này đã có yêu cầu bổ sung/, 'この日はすでに申請済みです（承認待ちまたは承認済み）。']
 ];
 var lang = st.lang || 'vi';   // mặc định tiếng Việt, bấm 日本語 để đổi
 function T(k, v) { var s = L[lang][k] || L.vi[k] || k; if (v) Object.keys(v).forEach(function (x) { s = s.replace('{' + x + '}', v[x]); }); return s; }
@@ -311,6 +403,7 @@ function apNgonNgu() {
   $('lgVi').classList.toggle('on', lang === 'vi'); $('lgJa').classList.toggle('on', lang === 'ja');
   dongHo();
   if (lastLuong) veLuong(lastLuong);
+  if (lastCong) veCong(lastCong);
   if (lastHomNay) veHomNay(lastHomNay);
   if (lastDK) veDangKy(lastDK);
   if (!st.token && !P.k) $('ten').textContent = T('chuaDK');
@@ -419,7 +512,7 @@ function moTrangChinh() {
 var maVP = '', ccPin = '';
 function buoc(n) {
   hien('b1', n === 1); hien('b2', n === 2); hien('b3', n === 3);
-  if (n) { clearTimeout(kqHen); hien('kq', false); hien('btnMoPhep', true); hien('btnMoLuong', true); }
+  if (n) { clearTimeout(kqHen); hien('kq', false); ['btnMoPhep', 'btnMoCong', 'btnMoBoSung', 'btnMoLuong'].forEach(function (b) { hien(b, true); }); }
   if (n === 2) batCamera(); else tatCamera();
   if (n === 1) { ccPin = ''; maVP = ''; $('ccPin').value = ''; }
   if (n <= 2) { maVP = ''; $('vpSo').value = ''; }
@@ -543,7 +636,7 @@ var kqHen = 0;
 function hienKetQua(ok, phu) {
   tatCamera(); clearTimeout(kqHen);
   hien('b1', false); hien('b2', false); hien('b3', false);
-  hien('btnMoPhep', false); hien('btnMoLuong', false);
+  ['btnMoPhep', 'btnMoCong', 'btnMoBoSung', 'btnMoLuong'].forEach(function (b) { hien(b, false); });
   var k = $('kq'); k.className = 'kq ' + (ok ? 'ok' : 'loi');
   $('kqIcon').textContent = ok ? '✓' : '✗';
   $('kqChinh').textContent = T(ok ? 'ccOk' : 'ccLoi');
@@ -633,6 +726,119 @@ $('btnDongLuong').onclick = function () {
   hien('mLuong', false); hien('mChamCong', true); hien('mHomNay', true);
 };
 document.addEventListener('visibilitychange', function () { if (document.hidden && !$('mLuong').classList.contains('hidden')) $('btnDongLuong').onclick(); });
+
+/* ================= XEM NGÀY CÔNG ================= */
+var cgPin = '', lastCong = null, bsTuCong = false;
+function moTrangPhu(id) {
+  anBao(); buoc(1);
+  ['mChamCong', 'mHomNay', 'mLuuLink', 'mPhep', 'mLuong', 'mCong', 'mBoSung'].forEach(function (x) { hien(x, x === id); });
+}
+function veTrangChinh() {
+  anBao(); hien('mCong', false); hien('mBoSung', false); hien('mChamCong', true); hien('mHomNay', true);
+}
+function so(n) { return soLe(n || 0); }
+function o(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function veCong(r) {
+  lastCong = r;
+  hien('cgNhap', false); hien('cgNoiDung', true);
+  var sel = $('cgThang'); sel.innerHTML = '';
+  r.dsThang.forEach(function (t) {
+    var op = document.createElement('option'); op.value = t; var p = t.split('-');
+    op.textContent = T('thangFmt', { m: +p[1], y: p[0] }); if (t === r.thang) op.selected = true; sel.appendChild(op);
+  });
+  var tg = r.tong, box = $('cgTong'); box.innerHTML = '';
+  [['tCong', tg.cong, 1], ['tTcThuong', tg.tcThuong, 1], ['tTcNghi', tg.tcNghi], ['tTcLe', tg.tcLe], ['tDem', tg.dem],
+   ['tPhep', tg.phep], ['tKhong', tg.khongLuong], ['tThieu', tg.thieu, 0, 'canh2']].forEach(function (x) {
+    if (!x[2] && !x[1]) return;
+    var d = o('div', null, x[3] || ''); d.appendChild(o('b', so(x[1]))); d.appendChild(o('span', T(x[0]))); box.appendChild(d);
+  });
+  var bang = $('cgBang'); bang.innerHTML = '';
+  var tb = o('table', null, 'cg'), hr = o('tr');
+  ['cNgay', 'cVao', 'cRa', 'cCa', 'cTc', 'cGhi'].forEach(function (k) { hr.appendChild(o('th', T(k))); });
+  tb.appendChild(hr);
+  r.ngay.slice().reverse().forEach(function (n) {
+    var tr = o('tr', null, n.thieu ? 'thieu' : (n.loai !== '出勤' ? 'nghi' : ''));
+    tr.appendChild(o('td', n.d + ' ' + T('thuNgan')[n.thu]));
+    [['vaoT', 'vao'], ['raT', 'ra']].forEach(function (k) {
+      var td = o('td', n[k[0]] || n[k[1]] || '');
+      if (n[k[0]] && n[k[1]] && n[k[0]] !== n[k[1]]) td.appendChild(o('span', n[k[1]], 'goc'));
+      tr.appendChild(td);
+    });
+    tr.appendChild(o('td', n.ca != null ? so(n.ca) : ''));
+    tr.appendChild(o('td', n.tc ? so(n.tc) : ''));
+    var ghi = o('td', null, 'ghi'), cac = [];
+    if (n.phep) cac.push(n.phep);
+    if (n.dem) cac.push('🌙' + so(n.dem) + 'h');
+    if (n.loai === '祭日' || n.loai === '振休') cac.push(T('lLe')); else if (n.loai !== '出勤') cac.push(T('lNghi'));
+    if (cac.length) ghi.appendChild(document.createTextNode(cac.join(' · ') + ' '));
+    if (n.cho) ghi.appendChild(o('span', T('choDuyet')));
+    else if (n.thieu) {
+      ghi.appendChild(document.createTextNode(T('thieu' + n.thieu) + ' '));
+      var a = o('a', T('bsLink')); a.href = '#';
+      a.onclick = function (e) { e.preventDefault(); moBoSung(r.thang + '-' + ('0' + n.d).slice(-2), n.thieu, true); };
+      ghi.appendChild(a);
+    }
+    tr.appendChild(ghi); tb.appendChild(tr);
+  });
+  bang.appendChild(tb);
+  var yc = $('cgYeuCau'); yc.innerHTML = '';
+  if (r.yeuCau.length) {
+    yc.appendChild(o('h4', T('ycTieuDe'))).style.cssText = 'margin:16px 0 4px;font-size:14px;color:#1e3a8a';
+    r.yeuCau.forEach(function (y) {
+      var d = o('div', null, 'yc'), a = o('span', y.ngay + ' · ' + T('yk' + y.loai) + ' · ' + [y.vao, y.ra].filter(Boolean).join('–'));
+      if (y.ghiChu) a.appendChild(o('span', y.ghiChu, 'gc'));
+      d.appendChild(a); d.appendChild(o('span', T('tt' + y.tt), 'tt ' + y.tt)); yc.appendChild(d);
+    });
+  }
+  $('cgNote').textContent = T('cgNote') + (r.coLich ? '' : ' ' + T('cgChuaLich'));
+}
+function xemCong(thang, nut) {
+  anBao();
+  goi('api_xemCong', [st.token, maMay(), cgPin, thang || ''], veCong, nut, function () {
+    cgPin = ''; lastCong = null; hien('cgNhap', true); hien('cgNoiDung', false);
+  });
+}
+$('btnMoCong').onclick = function () {
+  moTrangPhu('mCong');
+  if (cgPin) xemCong(lastCong ? lastCong.thang : ''); else { hien('cgNhap', true); hien('cgNoiDung', false); $('cgPin').value = ''; }
+};
+$('btnXemCong').onclick = function () { cgPin = $('cgPin').value; $('cgPin').value = ''; xemCong('', this); };
+$('cgPin').onkeydown = function (e) { if (e.key === 'Enter') $('btnXemCong').onclick.call($('btnXemCong')); };
+$('cgThang').onchange = function () { xemCong(this.value); };
+function dongCong() { cgPin = ''; lastCong = null; $('cgBang').innerHTML = ''; $('cgTong').innerHTML = ''; veTrangChinh(); }
+$('btnDongCong').onclick = dongCong;
+$('btnCgBoSung').onclick = function () { moBoSung('', '', !$('mCong').classList.contains('hidden')); };
+
+/* ================= BỔ SUNG CHẤM CÔNG ================= */
+function homQuaISO() { var d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function capNhatLoaiBS() { var l = $('bsLoai').value; hien('bsVaoBox', l !== 'RA'); hien('bsRaBox', l !== 'VAO'); }
+function moBoSung(ngay, loai, tuCong) {
+  bsTuCong = !!tuCong && !!cgPin;
+  var pin = cgPin; moTrangPhu('mBoSung'); cgPin = bsTuCong ? pin : '';
+  $('bsNgay').max = homNayISO();
+  $('bsNgay').value = ngay || homQuaISO();
+  if (loai) $('bsLoai').value = loai;
+  capNhatLoaiBS();
+  hien('bsPinBox', !cgPin); $('bsPin').value = '';
+}
+$('bsLoai').onchange = capNhatLoaiBS;
+$('btnMoBoSung').onclick = function () { cgPin = ''; lastCong = null; moBoSung('', '', false); };
+$('btnDongBoSung').onclick = function () {
+  if (bsTuCong && cgPin) { moTrangPhu('mCong'); xemCong(lastCong ? lastCong.thang : ''); } else { cgPin = ''; veTrangChinh(); }
+};
+$('btnGuiBoSung').onclick = function () {
+  anBao();
+  var pin = cgPin || $('bsPin').value, l = $('bsLoai').value;
+  goi('api_boSung', [st.token, maMay(), pin, $('bsNgay').value, l, l !== 'RA' ? $('bsGioVao').value : '', l !== 'VAO' ? $('bsGioRa').value : '', $('bsLyDo').value], function () {
+    $('bsPin').value = ''; $('bsLyDo').value = '';
+    if (bsTuCong && cgPin) { moTrangPhu('mCong'); xemCong(lastCong ? lastCong.thang : ''); }
+    else { cgPin = ''; veTrangChinh(); }
+    bao(T('daGuiBS'), 'ok');
+  }, this);
+};
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden && (!$('mCong').classList.contains('hidden') || !$('mBoSung').classList.contains('hidden'))) { bsTuCong = false; dongCong(); }
+});
 
 /* ================= KHỞI ĐỘNG ================= */
 $('lgVi').onclick = function () { doiNgonNgu('vi'); };
