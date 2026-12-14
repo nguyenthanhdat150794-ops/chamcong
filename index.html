@@ -288,8 +288,8 @@ var L = {
     xemCong: '📅 Xem ngày công / tăng ca', boSung: '✍ Bổ sung chấm công (quên chấm)',
     cgNote: 'Số liệu tạm tính theo giờ đã làm tròn (vào trước 8:00 tính 8:00, giờ ra làm tròn xuống mốc 30 phút). Số chính thức theo phiếu lương.',
     cgChuaLich: 'Chưa có lịch ngày nghỉ/lễ của tháng này nên tạm tính Chủ nhật là ngày nghỉ.',
-    tCong: 'Ngày công', tTcThuong: 'Tăng ca ngày thường (giờ)', tTcNghi: 'Tăng ca ngày nghỉ (giờ)', tTcLe: 'Tăng ca ngày lễ (giờ)',
-    tDem: 'Giờ làm đêm 22h–6h', tPhep: 'Phép đã dùng (ngày)', tKhong: 'Nghỉ không lương (ngày)', tThieu: 'Ngày thiếu chấm công',
+    tCong: 'Ngày công', tTcThuong: 'Tăng ca ngày thường', tTcNghi: 'Tăng ca ngày nghỉ', tTcLe: 'Tăng ca ngày lễ',
+    tDem: 'Giờ làm đêm 22h–6h', tPhep: 'Phép đã dùng', tKhong: 'Nghỉ không lương', tThieu: 'Ngày thiếu chấm công',
     cNgay: 'Ngày', cThu: 'Thứ', cVao: 'Giờ vào', cRa: 'Giờ ra', cTc: 'Giờ TC', cGhi: 'Ghi chú',
     lNghi: 'Nghỉ', lLe: 'Lễ', thieuRA: 'Quên TAN', thieuVAO: 'Quên VÀO', thieuCA_HAI: 'Không chấm', bsLink: 'Bổ sung →', choDuyet: '⏳ Chờ duyệt',
     ycTieuDe: 'Yêu cầu bổ sung đã gửi', ttcho: '⏳ Chờ duyệt', ttduyet: '✓ Đã duyệt', tttuChoi: '✗ Từ chối',
@@ -330,9 +330,9 @@ var L = {
     xemCong: '📅 勤務実績（出勤日数・残業）', boSung: '✍ 打刻修正申請（打刻漏れ）',
     cgNote: '端数処理後の時刻で計算した暫定値です（8:00前の出勤は8:00、退勤は30分単位で切り捨て）。正式な数値は給与明細のとおりです。',
     cgChuaLich: '今月の休日カレンダーが未登録のため、日曜日のみ休日として計算しています。',
-    tCong: '出勤日数', tTcThuong: '平日残業（時間）', tTcNghi: '休日残業（時間）', tTcLe: '祝日残業（時間）',
-    tDem: '深夜（22時〜6時）', tPhep: '有給取得（日）', tKhong: '欠勤（日）', tThieu: '打刻漏れの日',
-    cNgay: '日', cThu: '曜日', cVao: '出勤', cRa: '退勤', cTc: '残業(h)', cGhi: '備考',
+    tCong: '出勤日数', tTcThuong: '平日残業', tTcNghi: '休日残業', tTcLe: '祝日残業',
+    tDem: '深夜（22時〜6時）', tPhep: '有給取得', tKhong: '欠勤', tThieu: '打刻漏れの日',
+    cNgay: '日', cThu: '曜日', cVao: '出勤', cRa: '退勤', cTc: '残業', cGhi: '備考',
     lNghi: '休日', lLe: '祝日', thieuRA: '退勤漏れ', thieuVAO: '出勤漏れ', thieuCA_HAI: '打刻なし', bsLink: '申請 →', choDuyet: '⏳ 承認待ち',
     ycTieuDe: '打刻修正の申請履歴', ttcho: '⏳ 承認待ち', ttduyet: '✓ 承認', tttuChoi: '✗ 却下',
     ykVAO: '出勤漏れ', ykRA: '退勤漏れ', ykCA_HAI: '出退勤漏れ',
@@ -686,7 +686,9 @@ function tien(n) {
   var s = Math.round(n).toString();
   return lang === 'ja' ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' VND' : s.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ';
 }
-function soLe(n) { var s = String(Math.round(n * 100) / 100); return lang === 'ja' ? s : s.replace('.', ','); }
+function soLe(n) { return String(Math.round(n * 100) / 100); }   // 20 / 20.5 / 25.5
+function soNgay(n) { return soLe(n || 0) + (lang === 'ja' ? '日' : ' ngày'); }
+function soGio(n) { return soLe(n || 0) + 'h'; }
 function veLuong(r) {
   lastLuong = r;
   hien('plNhap', false); hien('plNoiDung', true);
@@ -782,10 +784,10 @@ function veCong(r) {
     op.textContent = T('thangFmt', { m: +p[1], y: p[0] }); if (t === r.thang) op.selected = true; sel.appendChild(op);
   });
   var tg = r.tong, box = $('cgTong'); box.innerHTML = '';
-  [['tCong', tg.cong, 1], ['tTcThuong', tg.tcThuong, 1], ['tTcNghi', tg.tcNghi], ['tTcLe', tg.tcLe], ['tDem', tg.dem],
-   ['tPhep', tg.phep], ['tKhong', tg.khongLuong], ['tThieu', tg.thieu, 0, 'canh2']].forEach(function (x) {
+  [['tCong', tg.cong, 1, '', soNgay], ['tTcThuong', tg.tcThuong, 1, '', soGio], ['tTcNghi', tg.tcNghi, 0, '', soGio], ['tTcLe', tg.tcLe, 0, '', soGio],
+   ['tDem', tg.dem, 0, '', soGio], ['tPhep', tg.phep, 0, '', soNgay], ['tKhong', tg.khongLuong, 0, '', soNgay], ['tThieu', tg.thieu, 0, 'canh2', soNgay]].forEach(function (x) {
     if (!x[2] && !x[1]) return;
-    var d = o('div', null, x[3] || ''); d.appendChild(o('b', so(x[1]))); d.appendChild(o('span', T(x[0]))); box.appendChild(d);
+    var d = o('div', null, x[3] || ''); d.appendChild(o('b', x[4](x[1]))); d.appendChild(o('span', T(x[0]))); box.appendChild(d);
   });
   var bang = $('cgBang'); bang.innerHTML = '';
   var tb = o('table', null, 'cg'), hr = o('tr');
@@ -799,10 +801,10 @@ function veCong(r) {
       if (n[k[0]] && n[k[1]] && n[k[0]] !== n[k[1]]) td.appendChild(o('span', n[k[1]], 'goc'));
       tr.appendChild(td);
     });
-    tr.appendChild(o('td', n.tc ? so(n.tc) : ''));
+    tr.appendChild(o('td', n.tc ? soGio(n.tc) : ''));
     var ghi = o('td', null, 'ghi'), cac = [];
     if (n.phep) cac.push(n.phep);
-    if (n.dem) cac.push('🌙' + so(n.dem) + 'h');
+    if (n.dem) cac.push('🌙' + soGio(n.dem));
     if (n.loai === '祭日' || n.loai === '振休') cac.push(T('lLe')); else if (n.loai !== '出勤') cac.push(T('lNghi'));
     if (cac.length) ghi.appendChild(document.createTextNode(cac.join(' · ') + ' '));
     if (n.cho) ghi.appendChild(o('span', T('choDuyet')));
