@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chấm công">
+<meta name="robots" content="noindex">
+<title>Chấm công Yamada VN</title>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Yu Gothic", Arial, sans-serif; background: #eef2f7; color: #1f2937; }
+  .wrap { max-width: 440px; margin: 0 auto; padding: 16px; }
+  .top { background: #1e3a8a; color: #fff; padding: 14px 16px; border-radius: 14px; position: relative; }
+  .top .cty { font-size: 12px; opacity: .8; letter-spacing: .3px; padding-right: 96px; }
+  .top .ten { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .top .ma { font-size: 13px; opacity: .85; }
+  .lang { position: absolute; top: 10px; right: 10px; display: flex; border: 1px solid rgba(255,255,255,.5); border-radius: 8px; overflow: hidden; }
+  .lang button { background: transparent; color: #fff; font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 0; }
+  .lang button.on { background: #fff; color: #1e3a8a; }
+  .clock { text-align: center; margin: 18px 0 6px; }
+  .clock .h { font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .clock .d { color: #6b7280; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-top: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .card h3 { margin: 0 0 10px; font-size: 16px; }
+  label { display: block; font-size: 14px; color: #4b5563; margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; font-size: 18px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-family: inherit; }
+  input.pin { letter-spacing: 10px; text-align: center; font-size: 26px; }
+  textarea { font-size: 16px; min-height: 70px; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  button { font-size: 18px; font-weight: 700; padding: 16px; border: 0; border-radius: 12px; color: #fff; cursor: pointer; font-family: inherit; }
+  button:disabled { opacity: .5; }
+  .vao { background: #16a34a; } .ra { background: #dc2626; } .xanh { background: #1e3a8a; width: 100%; }
+  .phu { background: #e5e7eb; color: #1f2937; width: 100%; margin-top: 12px; font-weight: 600; }
+  .vang { background: #f59e0b; width: 100%; margin-top: 12px; }
+  .msg { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 15px; display: none; }
+  .msg.ok { display: block; background: #dcfce7; color: #166534; }
+  .msg.err { display: block; background: #fee2e2; color: #991b1b; }
+  .msg.info { display: block; background: #e0e7ff; color: #3730a3; }
+  ul.ls { list-style: none; padding: 0; margin: 0; }
+  ul.ls li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 16px; }
+  .tag { font-weight: 700; } .tag.v { color: #16a34a; } .tag.r { color: #dc2626; }
+  .hidden { display: none; }
+  .note { font-size: 13px; color: #6b7280; margin-top: 8px; }
+  .canh { background: #fff7ed; border: 1px solid #fdba74; }
+  .canh h3 { color: #9a3412; }
+  .link { word-break: break-all; font-size: 13px; background: #f1f5f9; padding: 8px; border-radius: 8px; margin-top: 8px; }
+  .pl h4 { margin: 16px 0 6px; font-size: 14px; color: #1e3a8a; letter-spacing: .3px; }
+  .pl .r { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 15px; }
+  .pl .r span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+  label.chup { display: block; text-align: center; background: #1e3a8a; color: #fff; font-size: 18px; font-weight: 700; padding: 16px; border-radius: 12px; margin: 0; cursor: pointer; }
+  input.so { letter-spacing: 12px; text-align: center; font-size: 26px; margin-top: 4px; }
+  .daNhan { background: #dcfce7; color: #166534; font-weight: 700; padding: 14px; border-radius: 10px; font-size: 16px; }
+  a.ve { display: block; text-align: center; margin-top: 12px; color: #6b7280; font-size: 14px; }
+  .daNhan a { color: #166534; font-weight: 400; margin-left: 8px; font-size: 14px; }
+  .cam { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: #000; }
+  .cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam .khung { position: absolute; inset: 11%; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+  a.phu2 { display: block; text-align: center; margin-top: 10px; color: #1e3a8a; font-size: 15px; }
+  .pl .tong { font-size: 20px; font-weight: 800; color: #166534; background: #dcfce7; padding: 12px; border-radius: 10px; margin-top: 14px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="lang"><button id="lgVi">VI</button><button id="lgJa">日本語</button></div>
+    <div class="cty" data-t="cty"></div>
+    <div class="ten" id="ten"></div>
+    <div class="ma" id="ma"></div>
+  </div>
+
+  <div class="clock"><div class="h" id="gio">--:--</div><div class="d" id="ngay"></div></div>
+
+  <!-- Đang mở trong Zalo / Facebook -->
+  <div class="card canh hidden" id="mTrinhDuyet">
+    <h3 data-t="tdTieuDe"></h3>
+    <div data-t="tdMoTa"></div>
+    <div class="link" id="tdLink"></div>
+    <button class="vang" id="btnChepLink" data-t="chepLink"></button>
+  </div>
+
+  <!-- Đăng ký điện thoại -->
+  <div class="card hidden" id="mDangKy">
+    <h3 data-t="dkTieuDe"></h3>
+    <div id="dkMoTa"></div>
+    <label data-t="pin46"></label>
+    <input class="pin" id="dkPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <div id="dkPin2Box"><label data-t="pinLai"></label>
+    <input class="pin" id="dkPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+    <button class="xanh" style="margin-top:14px" id="btnDangKy" data-t="dangKy"></button>
+    <div class="note" data-t="dkNote"></div>
+  </div>
+
+  <!-- Lưu link app sau khi đăng ký -->
+  <div class="card hidden" id="mLuuLink">
+    <h3 data-t="llTieuDe"></h3>
+    <div data-t="llMoTa"></div>
+    <div class="link" id="llLink"></div>
+    <button class="phu" id="btnChepLink2" data-t="chepLink"></button>
+  </div>
+
+  <!-- Trang chính -->
+  <div class="card hidden" id="mChamCong">
+    <h3 data-t="chamCong"></h3>
+    <!-- Bước 1: PIN -->
+    <div id="b1">
+      <label data-t="buoc1"></label>
+      <input class="pin" id="ccPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+      <button class="xanh" style="margin-top:12px" id="btnTiep" data-t="tiep"></button>
+    </div>
+    <!-- Bước 2: mã văn phòng (QR hoặc 4 số) -->
+    <div id="b2" class="hidden">
+      <div class="daNhan" style="margin-bottom:10px" data-t="pinOk"></div>
+      <label data-t="buoc2"></label>
+      <div id="camBox" class="hidden">
+        <div class="cam"><video id="camVid" playsinline muted autoplay></video><div class="khung"></div></div>
+        <div class="note" style="text-align:center" data-t="huongCam"></div>
+      </div>
+      <label class="chup" for="vpAnh" id="nutChup"><span data-t="chupQR"></span></label>
+      <input id="vpAnh" type="file" accept="image/*" capture="environment" class="hidden">
+      <div class="note" data-t="hoacGo"></div>
+      <input class="so" id="vpSo" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+      <a href="#" class="ve" id="ve1" data-t="lamLai"></a>
+    </div>
+    <!-- Bước 3: chỉ còn 2 nút -->
+    <div id="b3" class="hidden">
+      <div class="daNhan" data-t="daNhanQR"></div>
+      <label data-t="buoc3"></label>
+      <div class="btns" style="margin-top:4px">
+        <button class="vao" id="btnVao" data-t="vaoLam"></button>
+        <button class="ra" id="btnRa" data-t="tanLam"></button>
+      </div>
+      <a href="#" class="ve" id="ve2" data-t="lamLai"></a>
+    </div>
+    <button class="phu" id="btnMoPhep" data-t="xinPhep"></button>
+    <button class="phu" id="btnMoLuong" data-t="xemLuong"></button>
+  </div>
+
+  <!-- Phiếu lương -->
+  <div class="card hidden" id="mLuong">
+    <h3 data-t="phieuLuong"></h3>
+    <div id="plNhap">
+      <label data-t="pin"></label>
+      <input class="pin" id="plPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+      <button class="xanh" style="margin-top:14px" id="btnXemLuong" data-t="xem"></button>
+    </div>
+    <div id="plNoiDung" class="pl hidden">
+      <label data-t="thang"></label><select id="plThang"></select>
+      <div id="plBang"></div>
+    </div>
+    <button class="phu" id="btnDongLuong" data-t="dong"></button>
+    <div class="note" data-t="plNote"></div>
+  </div>
+
+  <!-- Xin nghỉ phép: không cần quét mã văn phòng -->
+  <div class="card hidden" id="mPhep">
+    <h3 data-t="xinPhep"></h3>
+    <label data-t="tuNgay"></label><input type="date" id="npTu">
+    <label data-t="denNgay"></label><input type="date" id="npDen">
+    <label data-t="loaiNghi"></label>
+    <select id="npLoai">
+      <option value="Nghỉ phép cả ngày (有)" data-t="loai1"></option>
+      <option value="Nghỉ phép nửa ngày (半)" data-t="loai2"></option>
+      <option value="Nghỉ không lương (欠)" data-t="loai3"></option>
+    </select>
+    <label data-t="lyDo"></label><textarea id="npLyDo" maxlength="300"></textarea>
+    <label data-t="pin"></label>
+    <input class="pin" id="npPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <button class="xanh" style="margin-top:14px" id="btnGuiPhep" data-t="guiDon"></button>
+    <button class="phu" id="btnDongPhep" data-t="quayLai"></button>
+  </div>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="card hidden" id="mHomNay">
+    <h3 data-t="homNay"></h3>
+    <ul class="ls" id="ls"></ul>
+  </div>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbxMcS1lm2MWNdAmaKilemxpDS_YT2-3LlC87j0JJcPaemEOfCRp5-l86CsmFJs8MlcMRw/exec';                 // trang điện thoại ngoài Google: URL /exec (Apps Script để trống)
+var P = (function () {
+  var q = new URLSearchParams(location.search);
+  var sach = function (v) { return String(v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 64); };
+  var o = sach(q.get('o')), k = sach(q.get('k')), base = location.origin + location.pathname;
+  return { o: o, k: k, base: base, url: base + (k ? '?k=' + k : o ? '?o=' + o : '') };
+})();
+var KEY = 'yamada_cc_v1';
+var st = docLuu();
+
+/* ================= SONG NGỮ ================= */
+var L = {
+  vi: {
+    cty: 'YAMADA INFRA TECHNOS VIỆT NAM · CHẤM CÔNG', dangTai: 'Đang tải…', chuaDK: 'Chưa đăng ký',
+    tdTieuDe: 'Hãy mở bằng Chrome hoặc Safari',
+    tdMoTa: 'Bạn đang mở trong Zalo/Facebook. Nếu đăng ký ở đây, lần sau mở app sẽ không nhận ra điện thoại. Bấm ⋯ ở góc trên → "Mở bằng trình duyệt", hoặc chép link dưới đây dán vào Chrome (Android) / Safari (iPhone).',
+    chepLink: 'Chép link', daChep: 'Đã chép link',
+    dkTieuDe: 'Đăng ký điện thoại', pin46: 'Mã PIN (4–6 chữ số)', pinLai: 'Nhập lại mã PIN', dangKy: 'Đăng ký',
+    dkNote: 'Mỗi nhân viên chỉ đăng ký 1 điện thoại. Nhớ mã PIN, mỗi lần chấm công đều phải nhập.',
+    dkCoPin: 'Nhập mã PIN đã đặt trước đây để dùng app trên điện thoại / trình duyệt này. Máy đăng ký trước đó sẽ không dùng được nữa.',
+    dkMoi: 'Đặt mã PIN cho {ten}. Từ lần sau chỉ cần mở app, nhập PIN và quét mã QR ở văn phòng.',
+    dkXong: 'Đăng ký xong.',
+    llTieuDe: 'Lưu app ra màn hình chính',
+    llMoTa: 'Ngay trên trang này: Safari bấm nút Chia sẻ → Thêm vào MH chính; Chrome bấm ⋮ → Thêm vào màn hình chính. Từ nay chấm công, xin nghỉ, xem lương đều mở bằng biểu tượng đó. Nếu mở biểu tượng mà app hỏi PIN thì nhập PIN cũ là xong.',
+    chamCong: 'Chấm công', pin: 'Mã PIN', vaoLam: 'VÀO LÀM', tanLam: 'TAN LÀM',
+    buoc1: '① Nhập mã PIN', buoc2: '② Quét mã QR trên màn hình văn phòng', buoc3: '③ Chọn VÀO LÀM hoặc TAN LÀM',
+    tiep: 'Tiếp tục', pinOk: '✓ PIN đúng', lamLai: '↩ Làm lại từ đầu', pinSo: 'PIN phải gồm 4 đến 6 chữ số.',
+    chupQR: '📷 Quét mã QR', huongCam: 'Đưa mã QR vào trong khung trắng – app tự nhận, không cần bấm.', khongCam: 'Chưa mở được camera. Hãy cho phép app dùng camera (iPhone: Cài đặt → Safari → Camera → Cho phép), rồi mở lại app. Hoặc bấm nút quét / gõ mã 4 số.', hoacGo: 'Hoặc gõ mã 4 số hiện dưới mã QR:', daNhanQR: '✓ PIN đúng · ✓ Đã nhận mã văn phòng', chupLai: 'Quét lại',
+    dangDoc: 'Đang đọc mã…', chuaTaiDoc: 'Chưa tải được bộ đọc mã QR. Kiểm tra mạng rồi mở lại app, hoặc gõ mã 4 số.', khongDoc: 'Không đọc được mã QR. Đưa điện thoại lại gần để mã QR chiếm gần hết khung hình, giữ yên tay rồi quét lại; hoặc gõ mã 4 số dưới mã QR.', thieuVP: 'Hãy quét mã QR ở văn phòng hoặc gõ mã 4 số.', maLa: 'Mã QR này không phải mã chấm công của văn phòng.',
+    canQuet: 'Chấm công vào/ra: quét mã QR trên màn hình ở văn phòng bằng camera điện thoại.\nXin nghỉ phép, xem lương: bấm nút bên dưới.',
+    xinPhep: 'Xin nghỉ phép', xemLuong: 'Xem phiếu lương', phieuLuong: 'Phiếu lương', xem: 'Xem', thang: 'Tháng', dong: 'Đóng',
+    plNote: 'Phiếu lương là thông tin riêng của bạn. Không đưa điện thoại và mã PIN cho người khác.',
+    tuNgay: 'Từ ngày', denNgay: 'Đến ngày', loaiNghi: 'Loại nghỉ',
+    loai1: 'Nghỉ phép cả ngày (有)', loai2: 'Nghỉ phép nửa ngày (半)', loai3: 'Nghỉ không lương (欠)',
+    lyDo: 'Lý do', guiDon: 'Gửi đơn', quayLai: 'Quay lại', homNay: 'Hôm nay', chuaCham: 'Chưa chấm công',
+    daVao: 'Đã chấm VÀO LÀM lúc {gio}', daRa: 'Đã chấm TAN LÀM lúc {gio}', tagVao: 'Vào làm', tagRa: 'Tan làm',
+    daGuiPhep: 'Đã gửi đơn xin nghỉ. Quản lý sẽ xem đơn.', chuaDKMoTa: 'Điện thoại này chưa đăng ký. Hãy mở link hoặc quét mã QR cá nhân do công ty gửi (chỉ làm 1 lần).',
+    loiChung: 'Có lỗi xảy ra.', matMang: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
+    chuaCoLuong: 'Chưa có phiếu lương.', thucLinh: 'THỰC LĨNH', thangFmt: 'Tháng {m}/{y}',
+    thu: ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
+  },
+  ja: {
+    cty: 'YAMADA INFRA TECHNOS VIỆT NAM · 勤怠打刻', dangTai: '読み込み中…', chuaDK: '未登録',
+    tdTieuDe: 'Chrome または Safari で開いてください',
+    tdMoTa: 'Zalo／Facebook のアプリ内で開いています。ここで登録すると、次回アプリを開いた時に端末が認識されません。右上の「⋯」→「ブラウザで開く」を押すか、下のリンクをコピーして Chrome（Android）／Safari（iPhone）に貼り付けてください。',
+    chepLink: 'リンクをコピー', daChep: 'コピーしました',
+    dkTieuDe: '端末の登録', pin46: 'PIN（4〜6桁の数字）', pinLai: 'PIN（確認用）', dangKy: '登録する',
+    dkNote: '1人につき登録できる端末は1台です。PINは打刻のたびに必要なので忘れないでください。',
+    dkCoPin: '以前に設定したPINを入力すると、この端末／ブラウザで使えるようになります。前に登録した端末は使えなくなります。',
+    dkMoi: '{ten} さんのPINを設定してください。次回からはアプリを開いてPINを入力し、事務所のQRを読み取るだけです。',
+    dkXong: '登録が完了しました。',
+    llTieuDe: 'アプリをホーム画面に追加',
+    llMoTa: 'このページのまま、Safari：共有 →「ホーム画面に追加」、Chrome：⋮ →「ホーム画面に追加」。今後、打刻・休暇申請・給与明細はすべてそのアイコンから開きます。アイコンを開いてPINを聞かれたら、前のPINを入力すれば使えます。',
+    chamCong: '勤怠打刻', pin: 'PIN', vaoLam: '出勤', tanLam: '退勤',
+    buoc1: '① PINを入力', buoc2: '② 事務所の画面のQRコードを読み取る', buoc3: '③「出勤」か「退勤」を選ぶ',
+    tiep: '次へ', pinOk: '✓ PIN確認済み', lamLai: '↩ 最初からやり直す', pinSo: 'PINは4〜6桁の数字です。',
+    chupQR: '📷 QRコードを読み取る', huongCam: '白い枠の中にQRコードを写すと自動で読み取ります（ボタン操作は不要）。', khongCam: 'カメラを起動できませんでした。カメラの使用を許可して（iPhone：設定 → Safari → カメラ → 許可）、アプリを開き直してください。または読み取りボタンか4桁の数字を使ってください。', hoacGo: 'またはQRの下の4桁の数字を入力：', daNhanQR: '✓ PIN確認済み · ✓ 事務所コードを読み取りました', chupLai: '読み取り直す',
+    dangDoc: '読み取り中…', chuaTaiDoc: 'QR読み取り機能を読み込めませんでした。通信を確認してアプリを開き直すか、4桁の数字を入力してください。', khongDoc: 'QRコードを読み取れませんでした。QRが画面いっぱいに入るまで近づき、手を止めてもう一度読み取るか、QRの下の4桁を入力してください。', thieuVP: '事務所のQRコードを読み取るか、4桁の数字を入力してください。', maLa: 'このQRコードは事務所の打刻用ではありません。',
+    canQuet: '出勤・退勤：事務所の画面に表示されたQRコードをスマホのカメラで読み取ってください。\n休暇申請・給与明細：下のボタンを押してください。',
+    xinPhep: '休暇申請', xemLuong: '給与明細を見る', phieuLuong: '給与明細', xem: '表示', thang: '月', dong: '閉じる',
+    plNote: '給与明細は本人だけの情報です。スマホやPINを他人に渡さないでください。',
+    tuNgay: '開始日', denNgay: '終了日', loaiNghi: '種類',
+    loai1: '有給休暇（全日）有', loai2: '有給休暇（半日）半', loai3: '欠勤（無給）欠',
+    lyDo: '理由', guiDon: '申請する', quayLai: '戻る', homNay: '本日', chuaCham: 'まだ打刻していません',
+    daVao: '{gio} に出勤を打刻しました', daRa: '{gio} に退勤を打刻しました', tagVao: '出勤', tagRa: '退勤',
+    daGuiPhep: '休暇申請を送信しました。管理者が確認します。', chuaDKMoTa: 'この端末は未登録です。会社から届いた個人用リンク／QRコードを開いてください（最初の1回のみ）。',
+    loiChung: 'エラーが発生しました。', matMang: 'サーバーに接続できません。通信状況を確認して再度お試しください。',
+    chuaCoLuong: '給与明細はまだありません。', thucLinh: '差引支給額', thangFmt: '{y}年{m}月',
+    thu: ['日', '月', '火', '水', '木', '金', '土']
+  }
+};
+var NHOM_JA = {
+  'Thông tin': '情報', 'Ngày công / giờ làm': '勤務日数・時間', 'Thu nhập': '支給', 'Tổng': '合計',
+  'Phụ cấp (đã gồm trong lương ngày đi làm)': '手当（出勤給与に含む）', 'Khấu trừ và thuế': '控除・税金', 'Thực lĩnh': '差引支給額'
+};
+var LOI_JA = [
+  [/^Mã QR cá nhân không hợp lệ hoặc đã bị thu hồi\./, '個人用QRコードが無効か、取り消されています。'],
+  [/^Mã QR cá nhân không hợp lệ\./, '個人用QRコードが無効です。'],
+  [/^Trình duyệt không lưu được dữ liệu/, 'このブラウザではデータを保存できません。Chrome または Safari で開いてください。'],
+  [/^PIN phải gồm 4 đến 6 chữ số\./, 'PINは4〜6桁の数字にしてください。'],
+  [/^Hai lần nhập PIN không giống nhau\./, '2回入力したPINが一致しません。'],
+  [/^Mã QR đã hết hạn hoặc không đúng/, 'QRコードの期限が切れているか、正しくありません。事務所の画面のQRコードを読み取り直すか、数字を入力してください。'],
+  [/^Nhập sai mã văn phòng quá (\d+) lần\. Thử lại sau (\d+) phút\./, '事務所コードを$1回間違えました。$2分後にもう一度お試しください。'],
+  [/^Thao tác không hợp lệ\./, '無効な操作です。'],
+  [/^Ngày không hợp lệ\./, '日付が正しくありません。'],
+  [/^"Đến ngày" phải sau/, '終了日は開始日以降にしてください。'],
+  [/^Mỗi đơn tối đa 31 ngày\./, '1回の申請は31日までです。'],
+  [/^Chọn loại nghỉ\./, '種類を選んでください。'],
+  [/^Hệ thống đang bận/, 'システムが混み合っています。数秒後にもう一度お試しください。'],
+  [/^Điện thoại chưa đăng ký hoặc mã đã bị thu hồi/, 'この端末は未登録か、コードが取り消されています。個人用QRコードを開いてください。'],
+  [/^Điện thoại này chưa được đăng ký cho (.+)\. Hãy quét mã QR cá nhân\./, 'この端末は $1 さんの登録端末ではありません。個人用QRコードを開いてください。'],
+  [/^Chưa có PIN\./, 'PINが未設定です。個人用QRコードを開いてPINを設定してください。'],
+  [/^Nhập sai PIN quá (\d+) lần\. Thử lại sau (\d+) phút\./, 'PINを$1回間違えました。$2分後にもう一度お試しください。'],
+  [/^Sai PIN \(còn (\d+) lần thử\)\./, 'PINが違います（残り$1回）。']
+];
+var lang = st.lang || 'vi';   // mặc định tiếng Việt, bấm 日本語 để đổi
+function T(k, v) { var s = L[lang][k] || L.vi[k] || k; if (v) Object.keys(v).forEach(function (x) { s = s.replace('{' + x + '}', v[x]); }); return s; }
+function dichLoi(s) {
+  if (lang !== 'ja' || !s) return s;
+  for (var i = 0; i < LOI_JA.length; i++) {
+    var m = s.match(LOI_JA[i][0]);
+    if (m) return LOI_JA[i][1].replace(/\$(\d)/g, function (x, n) { return m[+n] || ''; });
+  }
+  return s;
+}
+function apNgonNgu() {
+  document.documentElement.lang = lang;
+  [].forEach.call(document.querySelectorAll('[data-t]'), function (el) {
+    var s = T(el.getAttribute('data-t'));
+    if (s.indexOf('\n') >= 0) { el.innerHTML = ''; s.split('\n').forEach(function (p, i) { if (i) el.appendChild(document.createElement('br')); el.appendChild(document.createTextNode(p)); }); }
+    else el.textContent = s;
+  });
+  $('lgVi').classList.toggle('on', lang === 'vi'); $('lgJa').classList.toggle('on', lang === 'ja');
+  dongHo();
+  if (lastLuong) veLuong(lastLuong);
+  if (lastHomNay) veHomNay(lastHomNay);
+  if (lastDK) veDangKy(lastDK);
+  if (!st.token && !P.k) $('ten').textContent = T('chuaDK');
+}
+function doiNgonNgu(l) { lang = l; st.lang = l; luu(); anBao(); apNgonNgu(); }
+
+/* ================= CHUNG ================= */
+function docLuu() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function luu() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+function maMay() {
+  if (!st.may) {
+    var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a);
+    st.may = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    luu();
+  }
+  return st.may;
+}
+function $(id) { return document.getElementById(id); }
+function hien(id, on) { $(id).classList.toggle('hidden', !on); }
+function bao(text, loai) { var m = $('msg'); m.className = 'msg ' + (loai || 'info'); m.textContent = text; }
+function anBao() { $('msg').className = 'msg'; }
+function goi(fn, args, ok, nut, loi) {
+  if (nut) nut.disabled = true;
+  var xong = function (res) {
+    if (nut) nut.disabled = false;
+    if (!res || !res.ok) { bao(dichLoi((res && res.loi)) || T('loiChung'), 'err'); if (res && res.chuaDangKy) xuLyChuaDangKy(); if (loi) loi(res || {}); return; }
+    ok(res);
+  };
+  var hong = function () { if (nut) nut.disabled = false; bao(T('matMang'), 'err'); };
+  if (API) {   // trang ngoài: gọi Apps Script qua POST (text/plain để không bị chặn CORS)
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { return r.json(); }).then(xong, hong);
+    return;
+  }
+  var r = google.script.run.withSuccessHandler(xong).withFailureHandler(hong);
+  r[fn].apply(r, args);
+}
+function dongHo() {
+  var d = new Date();
+  $('gio').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  $('ngay').textContent = lang === 'ja'
+    ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + T('thu')[d.getDay()] + '）'
+    : T('thu')[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+}
+var lastHomNay = null, lastLuong = null, lastDK = null;
+function veHomNay(ds) {
+  lastHomNay = ds;
+  hien('mHomNay', true);
+  $('ls').innerHTML = '';
+  if (!ds || !ds.length) { var li0 = document.createElement('li'); li0.textContent = T('chuaCham'); $('ls').appendChild(li0); return; }
+  ds.forEach(function (x) {
+    var li = document.createElement('li');
+    var a = document.createElement('span'); a.className = 'tag ' + (x.loai === 'Vào' ? 'v' : 'r'); a.textContent = x.loai === 'Vào' ? T('tagVao') : T('tagRa');
+    var b = document.createElement('span'); b.textContent = x.gio;
+    li.appendChild(a); li.appendChild(b); $('ls').appendChild(li);
+  });
+}
+function xuLyChuaDangKy() {
+  hien('mChamCong', false); hien('mPhep', false); hien('mHomNay', false); hien('mLuong', false);
+  $('ten').textContent = T('chuaDK'); $('ma').textContent = '';
+}
+function homNayISO() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function trongApp() { return /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(navigator.userAgent); }
+function chepLink(text, nut) {
+  var xong = function () { nut.textContent = T('daChep'); setTimeout(function () { nut.textContent = T('chepLink'); }, 2000); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(xong, function () { prompt('', text); });
+  else prompt('', text);
+}
+
+/* ================= ĐĂNG KÝ (link / QR cá nhân) ================= */
+function veDangKy(r) {
+  lastDK = r;
+  $('ten').textContent = r.ten; $('ma').textContent = r.ma;
+  hien('dkPin2Box', !r.coPin);
+  $('dkMoTa').textContent = r.coPin ? T('dkCoPin') : T('dkMoi', { ten: r.ten });
+}
+function moDangKy() {
+  if (trongApp()) {                       // Zalo/Facebook: chặn đăng ký, hướng dẫn mở trình duyệt
+    hien('mTrinhDuyet', true); $('tdLink').textContent = P.url || '';
+    goi('api_xemMaCaNhan', [P.k], function (r) { $('ten').textContent = r.ten; $('ma').textContent = r.ma; });
+    return;
+  }
+  goi('api_xemMaCaNhan', [P.k], function (r) { hien('mDangKy', true); veDangKy(r); });
+}
+$('btnDangKy').onclick = function () {
+  anBao();
+  goi('api_dangKy', [P.k, maMay(), $('dkPin').value, $('dkPin2').value], function (r) {
+    st.token = r.token; st.ten = r.ten; st.ma = r.ma; luu();
+    hien('mDangKy', false); lastDK = null;
+    bao(T('dkXong'), 'ok');
+    if (P.url) { hien('mLuuLink', true); $('llLink').textContent = P.url; }   // link cá nhân: biểu tượng MH chính mở đúng link này
+    P.k = ''; moTrangChinh();
+  }, this);
+};
+
+/* ================= TRANG CHÍNH ================= */
+function moTrangChinh() {
+  if (!st.token) { $('ten').textContent = T('chuaDK'); bao(T('chuaDKMoTa'), 'info'); return; }
+  $('ten').textContent = st.ten || ''; $('ma').textContent = st.ma || '';
+  hien('mChamCong', true);
+  buoc(1);
+  goi('api_thongTin', [st.token, maMay()], function (r) { $('ten').textContent = r.ten; veHomNay(r.homNay); });
+}
+
+/* Chấm công 3 bước: ① PIN (kiểm tra ngay) → ② mã văn phòng (QR hoặc 4 số) → ③ chỉ còn 2 nút VÀO LÀM / TAN LÀM */
+var maVP = '', ccPin = '';
+function buoc(n) {
+  hien('b1', n === 1); hien('b2', n === 2); hien('b3', n === 3);
+  if (n === 2) batCamera(); else tatCamera();
+  if (n === 1) { ccPin = ''; maVP = ''; $('ccPin').value = ''; }
+  if (n <= 2) { maVP = ''; $('vpSo').value = ''; }
+}
+function nhanMaVP(m) { maVP = m; anBao(); buoc(3); }
+$('btnTiep').onclick = function () {
+  anBao();
+  var pin = $('ccPin').value;
+  if (!/^\d{4,6}$/.test(pin)) { bao(T('pinSo'), 'err'); return; }
+  goi('api_xacNhanPin', [st.token, maMay(), pin], function () {
+    ccPin = pin; $('ccPin').value = '';
+    if (P.o) nhanMaVP(P.o); else buoc(2);       // mở từ link QR văn phòng: đã có mã → vào thẳng bước 3
+  }, this);
+};
+$('ccPin').onkeydown = function (e) { if (e.key === 'Enter') $('btnTiep').onclick.call($('btnTiep')); };
+$('vpSo').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); if (this.value.length === 4) nhanMaVP(this.value); };
+$('ve1').onclick = $('ve2').onclick = function (e) { e.preventDefault(); anBao(); P.o = ''; buoc(1); };
+function layThamSoO(text) {
+  text = String(text || '').trim();
+  var m = text.match(/^YVN:([A-Za-z0-9]+)$/) || text.match(/[?&]o=([A-Za-z0-9]+)/);
+  return m ? m[1] : '';
+}
+function docQRTuAnh(file, xong) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function () {
+    var kq = '', W = img.naturalWidth, H = img.naturalHeight;
+    // Thử nhiều cách: cả ảnh ở vài cỡ, rồi cắt phần giữa (mã thường nằm giữa khung) ở vài cỡ.
+    // [tỉ lệ cắt giữa, cạnh dài tối đa]
+    var cach = [[1, 800], [0.6, 900], [1, 1200], [0.4, 900], [0.6, 1400], [1, 1700], [1, 600], [0.4, 1400], [1, 1000, 1]];
+    cach.some(function (x) {
+      var cw = W * x[0], ch = H * x[0], sx = (W - cw) / 2, sy = (H - ch) / 2;
+      var tl = Math.min(1, x[1] / Math.max(cw, ch));
+      var w = Math.max(1, Math.round(cw * tl)), h = Math.max(1, Math.round(ch * tl));
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var g = c.getContext('2d'); g.drawImage(img, sx, sy, cw, ch, 0, 0, w, h);
+      var r = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: x[2] ? 'attemptBoth' : 'dontInvert' });
+      if (r && r.data) { kq = r.data; return true; }
+      return false;
+    });
+    URL.revokeObjectURL(url); xong(kq);
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); xong(''); };
+  img.src = url;
+}
+/* Camera tự quét: mở camera ngay ở bước 2, đọc liên tục, thấy mã là tự sang bước 3.
+   Trong Google Apps Script camera bị chặn → chỉ còn nút chụp ảnh + gõ 4 số. */
+var cam = { s: null, t: 0, c: null, lan: 0, dang: false };
+function batCamera() {
+  hien('nutChup', true);
+  if (cam.s || cam.dang || !window.jsQR || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  cam.dang = true;
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+    .then(function (s) {
+      cam.dang = false;
+      if ($('b2').classList.contains('hidden') || document.hidden) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      cam.s = s; var v = $('camVid'); v.srcObject = s; v.play().catch(function () {});
+      hien('camBox', true); hien('nutChup', false); cam.lan = 0; quetKhung();
+    }, function () { cam.dang = false; if (API) bao(T('khongCam'), 'info'); });
+}
+function tatCamera() {
+  clearTimeout(cam.t);
+  if (cam.s) { cam.s.getTracks().forEach(function (t) { t.stop(); }); cam.s = null; }
+  var v = $('camVid'); if (v) v.srcObject = null;
+  hien('camBox', false);
+}
+function quetKhung() {
+  if (!cam.s) return;
+  var v = $('camVid');
+  if (v.readyState >= 2 && v.videoWidth) {
+    var W = v.videoWidth, H = v.videoHeight, sx, sy, sw, sh, n;
+    if (cam.lan++ % 3 < 2) { sw = sh = Math.min(W, H) * 0.8; sx = (W - sw) / 2; sy = (H - sh) / 2; }   // phần trong khung
+    else { sx = 0; sy = 0; sw = W; sh = H; }                                                          // cả khung hình
+    var tl = Math.min(1, 640 / Math.max(sw, sh)), w = Math.round(sw * tl), h = Math.round(sh * tl);
+    var c = cam.c || (cam.c = document.createElement('canvas')); c.width = w; c.height = h;
+    var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+    var r = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+    if (r && r.data) {
+      var o = layThamSoO(r.data);
+      if (o) { tatCamera(); if (navigator.vibrate) navigator.vibrate(80); nhanMaVP(o); return; }
+      bao(T('maLa'), 'err');
+    }
+  }
+  cam.t = setTimeout(quetKhung, 150);
+}
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) tatCamera(); else if (!$('b2').classList.contains('hidden')) batCamera();
+});
+$('vpAnh').onchange = function () {
+  var f = this.files && this.files[0]; this.value = '';
+  if (!f) return;
+  if (!window.jsQR) { bao(T('chuaTaiDoc'), 'err'); return; }
+  bao(T('dangDoc'), 'info');
+  setTimeout(function () { docQRTuAnh(f, function (text) {
+    if (!text) { bao(T('khongDoc'), 'err'); return; }
+    var o = layThamSoO(text);
+    if (!o) { bao(T('maLa'), 'err'); return; }
+    nhanMaVP(o);
+  }); }, 50);   // cho chữ "Đang đọc mã…" hiện ra trước
+};
+function chamCong(loai, nut) {
+  anBao();
+  if (!maVP || !ccPin) { buoc(ccPin ? 2 : 1); return; }
+  goi('api_chamCong', [maVP, st.token, maMay(), ccPin, loai], function (r) {
+    P.o = ''; buoc(1);
+    bao(T(r.loai === 'Vào' ? 'daVao' : 'daRa', { gio: r.gio }), 'ok');
+    veHomNay(r.homNay);
+  }, nut, function (e) {
+    P.o = '';
+    if (/^Mã QR đã hết hạn/.test(e.loi || '')) buoc(2);    // mã cũ → quét lại, không phải nhập lại PIN
+    else buoc(1);
+  });
+}
+$('btnVao').onclick = function () { chamCong('Vào', this); };
+$('btnRa').onclick = function () { chamCong('Ra', this); };
+
+/* ================= XIN NGHỈ PHÉP (không cần mã văn phòng) ================= */
+$('btnMoPhep').onclick = function () {
+  anBao(); hien('mChamCong', false); hien('mLuuLink', false); hien('mPhep', true);
+  if (!$('npTu').value) { $('npTu').value = homNayISO(); $('npDen').value = homNayISO(); }
+};
+$('btnDongPhep').onclick = function () { anBao(); hien('mPhep', false); hien('mChamCong', true); };
+$('npTu').onchange = function () { if (!$('npDen').value || $('npDen').value < this.value) $('npDen').value = this.value; };
+$('btnGuiPhep').onclick = function () {
+  anBao();
+  goi('api_xinPhep', [st.token, maMay(), $('npPin').value, $('npTu').value, $('npDen').value, $('npLoai').value, $('npLyDo').value], function () {
+    $('npPin').value = ''; $('npLyDo').value = '';
+    hien('mPhep', false); hien('mChamCong', true);
+    bao(T('daGuiPhep'), 'ok');
+  }, this);
+};
+
+/* ================= PHIẾU LƯƠNG ================= */
+var plPin = '';
+function tien(n) {
+  var s = Math.round(n).toString();
+  return lang === 'ja' ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' VND' : s.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ';
+}
+function soLe(n) { var s = String(Math.round(n * 100) / 100); return lang === 'ja' ? s : s.replace('.', ','); }
+function veLuong(r) {
+  lastLuong = r;
+  hien('plNhap', false); hien('plNoiDung', true);
+  var sel = $('plThang'); sel.innerHTML = '';
+  r.dsThang.forEach(function (t) {
+    var o = document.createElement('option'); o.value = t; var p = t.split('-');
+    o.textContent = T('thangFmt', { m: +p[1], y: p[0] }); if (t === r.thang) o.selected = true; sel.appendChild(o);
+  });
+  var box = $('plBang'); box.innerHTML = '';
+  if (!r.dsThang.length) { var p0 = document.createElement('p'); p0.className = 'note'; p0.textContent = T('chuaCoLuong'); box.appendChild(p0); return; }
+  var nhom = '', thucLinh = null;
+  r.dong.forEach(function (d) {
+    if (d.nhom === 'Thực lĩnh') { thucLinh = d; return; }
+    if (d.kieu === 'so' && d.giaTri === 0 && d.nhom === 'Ngày công / giờ làm' && !/Ngày (đi làm|phép còn)/.test(d.muc)) return;
+    if (d.kieu === 'tien' && d.giaTri === 0 && d.nhom === 'Thu nhập') return;
+    if (d.nhom !== nhom) { nhom = d.nhom; var h = document.createElement('h4'); h.textContent = lang === 'ja' ? (NHOM_JA[nhom] || nhom) : nhom.toUpperCase(); box.appendChild(h); }
+    var row = document.createElement('div'); row.className = 'r';
+    var a = document.createElement('span'); a.textContent = lang === 'ja' && d.mucJA ? d.mucJA : d.muc;
+    var b = document.createElement('span'); b.textContent = d.kieu === 'tien' ? tien(d.giaTri) : soLe(d.giaTri);
+    row.appendChild(a); row.appendChild(b); box.appendChild(row);
+  });
+  if (thucLinh) {
+    var t = document.createElement('div'); t.className = 'tong';
+    var a2 = document.createElement('span'); a2.textContent = T('thucLinh');
+    var b2 = document.createElement('span'); b2.textContent = tien(thucLinh.giaTri);
+    t.appendChild(a2); t.appendChild(b2); box.appendChild(t);
+  }
+}
+function xemLuong(thang, nut) { anBao(); goi('api_xemLuong', [st.token, maMay(), plPin, thang || ''], veLuong, nut); }
+$('btnMoLuong').onclick = function () {
+  anBao(); hien('mChamCong', false); hien('mHomNay', false); hien('mLuuLink', false); hien('mLuong', true);
+  hien('plNhap', true); hien('plNoiDung', false); $('plPin').value = '';
+};
+$('btnXemLuong').onclick = function () { plPin = $('plPin').value; $('plPin').value = ''; xemLuong('', this); };
+$('plThang').onchange = function () { xemLuong(this.value); };
+$('btnDongLuong').onclick = function () {
+  plPin = ''; lastLuong = null; $('plBang').innerHTML = ''; anBao();
+  hien('mLuong', false); hien('mChamCong', true); hien('mHomNay', true);
+};
+document.addEventListener('visibilitychange', function () { if (document.hidden && !$('mLuong').classList.contains('hidden')) $('btnDongLuong').onclick(); });
+
+/* ================= KHỞI ĐỘNG ================= */
+$('lgVi').onclick = function () { doiNgonNgu('vi'); };
+$('lgJa').onclick = function () { doiNgonNgu('ja'); };
+$('btnChepLink').onclick = function () { chepLink(P.url || '', this); };
+$('btnChepLink2').onclick = function () { chepLink(P.url || P.base || '', this); };
+$('ten').textContent = T('dangTai');
+apNgonNgu();
+setInterval(dongHo, 10000);
+if (P.k && st.token === P.k) { P.k = ''; }      // đã đăng ký bằng chính link này → vào thẳng trang chính
+if (P.k) moDangKy(); else moTrangChinh();
+</script>
+</body>
+</html>
