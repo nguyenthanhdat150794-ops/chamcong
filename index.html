@@ -74,9 +74,8 @@
   .cgTong span { font-size: 12px; color: #4b5563; }
   .cgTong .canh2 b { color: #c2410c; }
   table.cg { width: 100%; border-collapse: collapse; font-size: 13px; }
-  table.cg th { background: #e0e7ff; padding: 6px 2px; font-weight: 600; font-size: 12px; }
-  table.cg td { border-bottom: 1px solid #eef2f7; padding: 6px 2px; text-align: center; font-variant-numeric: tabular-nums; vertical-align: top; }
-  table.cg td:first-child { text-align: left; white-space: nowrap; }
+  table.cg th { background: #e0e7ff; padding: 6px 2px; font-weight: 600; font-size: 12px; border: 1px solid #94a3b8; }
+  table.cg td { border: 1px solid #cbd5e1; padding: 6px 3px; text-align: center; font-variant-numeric: tabular-nums; vertical-align: top; }
   table.cg tr.nghi td { background: #f8fafc; color: #6b7280; }
   table.cg tr.thieu td { background: #fff7ed; }
   table.cg .goc { display: block; font-size: 10px; color: #9ca3af; }
@@ -289,7 +288,7 @@ var L = {
     cgChuaLich: 'Chưa có lịch ngày nghỉ/lễ của tháng này nên tạm tính Chủ nhật là ngày nghỉ.',
     tCong: 'Ngày công', tTcThuong: 'Tăng ca ngày thường (giờ)', tTcNghi: 'Tăng ca ngày nghỉ (giờ)', tTcLe: 'Tăng ca ngày lễ (giờ)',
     tDem: 'Giờ làm đêm 22h–6h', tPhep: 'Phép đã dùng (ngày)', tKhong: 'Nghỉ không lương (ngày)', tThieu: 'Ngày thiếu chấm công',
-    cNgay: 'Ngày', cVao: 'Vào', cRa: 'Ra', cCa: 'Giờ ca', cTc: 'TC', cGhi: 'Ghi chú',
+    cNgay: 'Ngày', cThu: 'Thứ', cVao: 'Giờ vào', cRa: 'Giờ ra', cTc: 'Giờ TC', cGhi: 'Ghi chú',
     lNghi: 'Nghỉ', lLe: 'Lễ', thieuRA: 'Quên TAN', thieuVAO: 'Quên VÀO', thieuCA_HAI: 'Không chấm', bsLink: 'Bổ sung →', choDuyet: '⏳ Chờ duyệt',
     ycTieuDe: 'Yêu cầu bổ sung đã gửi', ttcho: '⏳ Chờ duyệt', ttduyet: '✓ Đã duyệt', tttuChoi: '✗ Từ chối',
     ykVAO: 'Quên VÀO', ykRA: 'Quên TAN', ykCA_HAI: 'Quên cả hai',
@@ -331,7 +330,7 @@ var L = {
     cgChuaLich: '今月の休日カレンダーが未登録のため、日曜日のみ休日として計算しています。',
     tCong: '出勤日数', tTcThuong: '平日残業（時間）', tTcNghi: '休日残業（時間）', tTcLe: '祝日残業（時間）',
     tDem: '深夜（22時〜6時）', tPhep: '有給取得（日）', tKhong: '欠勤（日）', tThieu: '打刻漏れの日',
-    cNgay: '日', cVao: '出勤', cRa: '退勤', cCa: '所定', cTc: '残業', cGhi: '備考',
+    cNgay: '日', cThu: '曜日', cVao: '出勤', cRa: '退勤', cTc: '残業(h)', cGhi: '備考',
     lNghi: '休日', lLe: '祝日', thieuRA: '退勤漏れ', thieuVAO: '出勤漏れ', thieuCA_HAI: '打刻なし', bsLink: '申請 →', choDuyet: '⏳ 承認待ち',
     ycTieuDe: '打刻修正の申請履歴', ttcho: '⏳ 承認待ち', ttduyet: '✓ 承認', tttuChoi: '✗ 却下',
     ykVAO: '出勤漏れ', ykRA: '退勤漏れ', ykCA_HAI: '出退勤漏れ',
@@ -754,17 +753,16 @@ function veCong(r) {
   });
   var bang = $('cgBang'); bang.innerHTML = '';
   var tb = o('table', null, 'cg'), hr = o('tr');
-  ['cNgay', 'cVao', 'cRa', 'cCa', 'cTc', 'cGhi'].forEach(function (k) { hr.appendChild(o('th', T(k))); });
+  ['cNgay', 'cThu', 'cVao', 'cRa', 'cTc', 'cGhi'].forEach(function (k) { hr.appendChild(o('th', T(k))); });
   tb.appendChild(hr);
-  r.ngay.slice().reverse().forEach(function (n) {
+  r.ngay.forEach(function (n) {
     var tr = o('tr', null, n.thieu ? 'thieu' : (n.loai !== '出勤' ? 'nghi' : ''));
-    tr.appendChild(o('td', n.d + ' ' + T('thuNgan')[n.thu]));
+    tr.appendChild(o('td', n.d)); tr.appendChild(o('td', T('thuNgan')[n.thu]));
     [['vaoT', 'vao'], ['raT', 'ra']].forEach(function (k) {
       var td = o('td', n[k[0]] || n[k[1]] || '');
       if (n[k[0]] && n[k[1]] && n[k[0]] !== n[k[1]]) td.appendChild(o('span', n[k[1]], 'goc'));
       tr.appendChild(td);
     });
-    tr.appendChild(o('td', n.ca != null ? so(n.ca) : ''));
     tr.appendChild(o('td', n.tc ? so(n.tc) : ''));
     var ghi = o('td', null, 'ghi'), cac = [];
     if (n.phep) cac.push(n.phep);
