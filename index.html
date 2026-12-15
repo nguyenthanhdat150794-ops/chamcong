@@ -357,6 +357,9 @@ var NHOM_JA = {
   'Phụ cấp (đã gồm trong lương ngày đi làm)': '手当（出勤給与に含む）', 'Khấu trừ và thuế': '控除・税金', 'Thực lĩnh': '差引支給額'
 };
 var LOI_JA = [
+  [/^Hôm nay bạn đã chấm VÀO lúc (\d\d:\d\d) rồi/, '本日は$1に出勤打刻済みです。出勤打刻は1日1回のみです。時刻が違う場合は打刻修正を申請してください。'],
+  [/^Bạn đã chấm RA lúc (\d\d:\d\d) rồi/, '$1に退勤打刻済みです。退勤打刻は1回のみです。時刻が違う場合は打刻修正を申請してください。'],
+  [/^Bạn đã gửi đơn nghỉ cho ngày (\S+) – (\S+) rồi/, '$1〜$2の休暇申請は送信済みです。同じ日の申請は1回のみです。変更は管理者に連絡してください。'],
   [/^Mã QR cá nhân không hợp lệ hoặc đã bị thu hồi\./, '個人用QRコードが無効か、取り消されています。'],
   [/^Mã QR cá nhân không hợp lệ\./, '個人用QRコードが無効です。'],
   [/^Trình duyệt không lưu được dữ liệu/, 'このブラウザではデータを保存できません。Chrome または Safari で開いてください。'],
@@ -650,6 +653,11 @@ function hienKetQua(ok, phu) {
 $('btnQuetLai').onclick = function () { moAm(); anBao(); buoc(ccPin ? 2 : 1); };
 function chamCong(loai, nut) {
   anBao();
+  // Chặn sớm trên máy (máy chủ vẫn kiểm tra lại): đã Vào hôm nay / đã Ra sau lần Vào cuối
+  var ds = lastHomNay || [], cuoi = ds[ds.length - 1];
+  var daVao = ds.filter(function (x) { return x.loai === 'Vào'; })[0];
+  if (loai === 'Vào' && daVao) { hienKetQua(false, dichLoi('Hôm nay bạn đã chấm VÀO lúc ' + daVao.gio + ' rồi. Mỗi ngày chỉ chấm vào 1 lần. Nếu sai giờ, hãy gửi yêu cầu bổ sung chấm công.')); return; }
+  if (loai === 'Ra' && cuoi && cuoi.loai === 'Ra') { hienKetQua(false, dichLoi('Bạn đã chấm RA lúc ' + cuoi.gio + ' rồi. Mỗi ca chỉ chấm ra 1 lần. Nếu sai giờ, hãy gửi yêu cầu bổ sung chấm công.')); return; }
   if (!maVP || !ccPin) { buoc(ccPin ? 2 : 1); return; }
   moAm();
   goi('api_chamCong', [maVP, st.token, maMay(), ccPin, loai], function (r) {
